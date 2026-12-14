@@ -27,7 +27,7 @@ jobs:
           channel-priority: strict
 
       - name: Install build tools
-        run: conda install conda-build anaconda-client -y
+        run: conda install -n base conda-build anaconda-client -y
 
       - name: Build package without publishing
         run: |
