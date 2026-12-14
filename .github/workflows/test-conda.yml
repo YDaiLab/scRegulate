@@ -1,58 +1,58 @@
 name: Test Conda Package
 
 on:
-workflow_dispatch:
+  workflow_dispatch:
 
 permissions:
-contents: read
+  contents: read
 
 jobs:
-test:
-runs-on: ubuntu-latest
+  test:
+    runs-on: ubuntu-latest
 
-defaults:
-  run:
-    shell: bash -el {0}
+    defaults:
+      run:
+        shell: bash -el {0}
 
-steps:
-  - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-  - uses: conda-incubator/setup-miniconda@v3.0.4
-    with:
-      environment-file: ./conda.recipe/environment.yml
-      activate-environment: build_env
-      auto-update-conda: true
-      use-mamba: true
-      channels: conda-forge,pytorch
-      channel-priority: strict
+      - uses: conda-incubator/setup-miniconda@v3.0.4
+        with:
+          environment-file: ./conda.recipe/environment.yml
+          activate-environment: build_env
+          auto-update-conda: true
+          use-mamba: true
+          channels: conda-forge,pytorch
+          channel-priority: strict
 
-  - name: Install build tools
-    run: conda install conda-build anaconda-client -y
+      - name: Install build tools
+        run: conda install conda-build anaconda-client -y
 
-  - name: Build package without publishing
-    run: |
-      export GIT_TAG_NAME=1.0.2
-      conda build conda.recipe \
-        --output-folder dist \
-        -c conda-forge -c pytorch \
-        --no-anaconda-upload
-      conda index dist
+      - name: Build package without publishing
+        run: |
+          export GIT_TAG_NAME=1.0.2
+          conda build conda.recipe \
+            --output-folder dist \
+            -c conda-forge -c pytorch \
+            --no-anaconda-upload
+          conda index dist
 
-  - name: Test Python compatibility
-    run: |
-      set -e
-      for v in 3.10 3.11 3.12 3.13 3.14; do
-        echo "Testing Python $v"
+      - name: Test Python compatibility
+        run: |
+          set -e
+          for v in 3.10 3.11 3.12 3.13 3.14; do
+            echo "Testing Python $v"
 
-        conda create -n test-$v \
-          -c "file://$PWD/dist" \
-          -c conda-forge -c pytorch \
-          python=$v scregulate=1.0.2 pip -y
+            conda create -n test-$v \
+              -c "file://$PWD/dist" \
+              -c conda-forge -c pytorch \
+              python=$v scregulate=1.0.2 pip -y
 
-        conda run -n test-$v python -I -c \
-          "import scregulate; print(scregulate.__version__)"
+            conda run -n test-$v python -I -c \
+              "import scregulate; assert scregulate.__version__ == '1.0.2'; print(scregulate.__version__)"
 
-        conda run -n test-$v python -m pip check
+            conda run -n test-$v python -m pip check
 
-        conda env remove -n test-$v -y
-      done
+            conda env remove -n test-$v -y
+          done
