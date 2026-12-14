@@ -1,21 +1,23 @@
-{% set version = environ.get('GIT_TAG_NAME', '0.0.0') %}
+{% set version = environ.get('GIT_TAG_NAME', '1.0.2') %}
 
 package:
   name: scregulate
-  version: "{{ version }}"
+  version: {{ version }}
 
 source:
   path: ..
 
 build:
   noarch: python
-  script: python -m pip install .
+  script: "{{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv"
   number: 0
 
 requirements:
   host:
-    - python >=3.10
+    - python 3.10.*
     - pip
+    - setuptools
+    - wheel
   run:
     - python >=3.10
     - numpy >=1.26
@@ -24,7 +26,7 @@ requirements:
     - anndata >=0.10
     - matplotlib-base >=3.6
     - pillow >=8.0
-    - optuna >=3.0 
+    - optuna >=3.0
 
 test:
   imports:
