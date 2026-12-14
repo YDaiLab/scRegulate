@@ -27,7 +27,7 @@ jobs:
         run: |
           eval "$(conda shell.bash hook)"
           conda activate build_env
-          conda install conda-build anaconda-client -y
+          conda install -n base conda-build anaconda-client -y
 
       - name: Build conda package
         shell: bash
